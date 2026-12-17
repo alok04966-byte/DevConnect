@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local Secrets / Environment ###
+.env
+.env.*
+application-local.properties
+*.local.properties

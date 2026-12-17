@@ -1,0 +1,255 @@
+{
+  "info": {
+    "name": "DevConnect API (Group A)",
+    "description": "Postman collection for verifying Developer and Project modules (CRUD, PUT, PATCH, skill search, projects by developer ID, and conflict/not-found cases).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "developerId", "value": "1" },
+    { "key": "secondDeveloperId", "value": "2" },
+    { "key": "projectId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "API Status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Developers",
+      "item": [
+        {
+          "name": "Create Developer 1 (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Sharma\",\n  \"email\": \"alice.sharma@example.com\",\n  \"phoneNumber\": \"+919876543210\",\n  \"bio\": \"Backend engineer building distributed Spring Boot services.\",\n  \"githubUrl\": \"https://github.com/alicesharma\",\n  \"linkedInUrl\": \"https://linkedin.com/in/alicesharma\",\n  \"yearsOfExperience\": 4.5,\n  \"skillIds\": [1, 2, 3]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers"
+          }
+        },
+        {
+          "name": "Create Developer 2 (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bob Verma\",\n  \"email\": \"bob.verma@example.com\",\n  \"phoneNumber\": \"+919876543211\",\n  \"bio\": \"Frontend engineer specializing in React and TypeScript.\",\n  \"githubUrl\": \"https://github.com/bobverma\",\n  \"linkedInUrl\": \"https://linkedin.com/in/bobverma\",\n  \"yearsOfExperience\": 3.0,\n  \"skillIds\": [4, 5]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers"
+          }
+        },
+        {
+          "name": "Create Duplicate Developer (409 Conflict)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Clone\",\n  \"email\": \"alice.sharma@example.com\",\n  \"phoneNumber\": \"+919876543299\",\n  \"bio\": \"Duplicate email test.\",\n  \"yearsOfExperience\": 2.0\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers"
+          }
+        },
+        {
+          "name": "List All Developers (200 OK)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers"
+          }
+        },
+        {
+          "name": "Get Developer By ID (200 OK)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
+          }
+        },
+        {
+          "name": "Get Unknown Developer (404 Not Found)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/99999"
+          }
+        },
+        {
+          "name": "Search Developers By Matching Skill (200 OK)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/search?skill=java"
+          }
+        },
+        {
+          "name": "Search Developers By Non-Matching Skill (200 OK empty list)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/search?skill=Haskell"
+          }
+        },
+        {
+          "name": "Full Update Developer - PUT (200 OK)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Sharma Updated\",\n  \"email\": \"alice.sharma@example.com\",\n  \"phoneNumber\": \"+919876543210\",\n  \"bio\": \"Senior backend engineer building Spring Boot microservices.\",\n  \"githubUrl\": \"https://github.com/alicesharma-dev\",\n  \"linkedInUrl\": \"https://linkedin.com/in/alicesharma\",\n  \"yearsOfExperience\": 5.0,\n  \"skillIds\": [1, 2, 3, 6]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
+          }
+        },
+        {
+          "name": "Partial Update Developer - PATCH (200 OK, untouched fields preserved)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bio\": \"Staff backend engineer focused on cloud-native Java.\",\n  \"linkedInUrl\": null\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "Create Project (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"DevConnect Platform\",\n  \"description\": \"A developer collaboration and project discovery API.\",\n  \"ownerId\": 1,\n  \"githubUrl\": \"https://github.com/alicesharma/devconnect\",\n  \"techStackSkillIds\": [1, 2, 3],\n  \"members\": [\n    { \"developerId\": 2, \"role\": \"CONTRIBUTOR\" }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects"
+          }
+        },
+        {
+          "name": "Create Duplicate Project for Same Owner (409 Conflict)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"devconnect platform\",\n  \"description\": \"Duplicate title for same owner.\",\n  \"ownerId\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects"
+          }
+        },
+        {
+          "name": "Create Project With Unknown Owner (404 Not Found)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"Orphan Project\",\n  \"description\": \"Owner does not exist.\",\n  \"ownerId\": 99999\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects"
+          }
+        },
+        {
+          "name": "List All Projects (200 OK)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects"
+          }
+        },
+        {
+          "name": "Get Project By ID (200 OK)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}"
+          }
+        },
+        {
+          "name": "Get Unknown Project (404 Not Found)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/99999"
+          }
+        },
+        {
+          "name": "Search Projects By Matching Skill (200 OK)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/search?skill=Spring Boot"
+          }
+        },
+        {
+          "name": "Search Projects By Non-Matching Skill (200 OK empty list)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/search?skill=Rust"
+          }
+        },
+        {
+          "name": "Get Projects By Developer ID - Owner (200 OK)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/developers/{{developerId}}"
+          }
+        },
+        {
+          "name": "Get Projects By Developer ID - Member (200 OK)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/developers/{{secondDeveloperId}}"
+          }
+        },
+        {
+          "name": "Get Projects By Unknown Developer ID (404 Not Found)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/developers/99999"
+          }
+        },
+        {
+          "name": "Full Update Project - PUT (200 OK)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"DevConnect Platform v2\",\n  \"description\": \"Expanded developer collaboration platform with Docker support.\",\n  \"ownerId\": 1,\n  \"githubUrl\": \"https://github.com/alicesharma/devconnect-v2\",\n  \"techStackSkillIds\": [1, 2, 3, 6]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}"
+          }
+        },
+        {
+          "name": "Partial Update Project - PATCH (200 OK, untouched fields preserved)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Patched description keeping title, owner, and tech stack intact.\",\n  \"githubUrl\": null\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
